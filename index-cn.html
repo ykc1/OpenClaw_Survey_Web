@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenClaw Research Survey — 开放部署中的 LLM 智能体系统性综述</title>
+  <meta name="description" content="基于论文主线重构的 OpenClaw Survey 页面：从沙盒假设到开放原则，再到五维分类、章节证据与研究挑战。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --bg-elevated: #fdfcfa;
+      --surface: #ffffff;
+      --text: #161513;
+      --muted: #5e5c57;
+      --border: #e5e1d8;
+      --accent: #c25620;
+      --accent-hover: #a34718;
+      --accent-soft: rgba(194, 86, 32, 0.11);
+      --learn: #d4a012;
+      --learn-bg: rgba(212, 160, 18, 0.12);
+      --safe: #c63636;
+      --safe-bg: rgba(198, 54, 54, 0.1);
+      --soc: #6b4fc4;
+      --soc-bg: rgba(107, 79, 196, 0.11);
+      --infra: #2173a6;
+      --infra-bg: rgba(33, 115, 166, 0.1);
+      --app: #b8681f;
+      --app-bg: rgba(184, 104, 31, 0.11);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 4px 24px rgba(22, 21, 19, 0.06);
+      --shadow-lg: 0 28px 80px rgba(22, 21, 19, 0.09);
+      --header-h: 58px;
+      --maxw: 940px;
+      --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-serif: "Instrument Serif", Georgia, serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 16px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    html,
+    body {
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 17px;
+      line-height: 1.72;
+      color: var(--text);
+      background: var(--bg);
+      background-image: radial-gradient(ellipse 90% 55% at 50% -8%, rgba(33, 115, 166, 0.045), transparent 52%);
+      min-height: 100vh;
+    }
+
+    ::selection {
+      background-color: color-mix(in srgb, var(--accent) 42%, transparent);
+      color: var(--text);
+    }
+
+    ::-moz-selection {
+      background-color: rgba(194, 86, 32, 0.38);
+      color: var(--text);
+    }
+
+    body.selection-active::selection {
+      background-color: color-mix(in srgb, var(--infra) 38%, transparent);
+    }
+
+    body.selection-active::-moz-selection {
+      background-color: rgba(33, 115, 166, 0.35);
+    }
+
+    a {
+      color: var(--infra);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      transition: color 0.25s var(--ease-out);
+    }
+
+    a:hover {
+      color: var(--accent);
+    }
+
+    .page {
+      overflow-x: clip;
+    }
+
+    .inner {
+      max-width: calc(var(--maxw) + 48px);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header.site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: saturate(1.2) blur(14px);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      transition: box-shadow 0.35s var(--ease-out), border-color 0.35s;
+    }
+
+    header.site-header.is-scrolled {
+      box-shadow: 0 12px 40px rgba(22, 21, 19, 0.06);
+      border-bottom-color: var(--border);
+    }
+
+    .site-header-inner {
+      max-width: calc(var(--maxw) + 48px);
+      margin: 0 auto;
+      padding: 12px 24px;
+      min-height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .header-start {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand {
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.01em;
+      color: var(--text);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .brand:hover {
+      color: var(--infra);
+    }
+
+    .github-icon-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      color: var(--text);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition:
+        color 0.2s ease,
+        border-color 0.2s ease,
+        background 0.2s ease;
+    }
+
+    .github-icon-link:hover {
+      color: var(--infra);
+      border-color: color-mix(in srgb, var(--infra) 35%, var(--border));
+      background: var(--bg-elevated);
+    }
+
+    .github-icon-link svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .github-icon-link--hero {
+      border-color: rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.14);
+      color: #1a1917;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+    }
+
+    .github-icon-link--hero:hover {
+      background: rgba(255, 255, 255, 0.35);
+      border-color: rgba(255, 255, 255, 0.65);
+      color: #0d0d0c;
+    }
+
+    nav.header-nav {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding-bottom: 4px;
+    }
+
+    .nav-glider {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 65%, var(--infra)));
+      opacity: 0;
+      width: 0;
+      pointer-events: none;
+      transition:
+        left 0.45s var(--ease-out),
+        width 0.45s var(--ease-out),
+        opacity 0.3s ease;
+      box-shadow: 0 2px 12px color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+
+    nav.header-nav a {
+      position: relative;
+      z-index: 1;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition:
+        color 0.35s var(--ease-out),
+        background 0.35s var(--ease-out),
+        transform 0.2s var(--ease-out);
+    }
+
+    nav.header-nav a:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    nav.header-nav a.nav-active {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+    }
+
+    /* Overview：全宽 masthead + 后续分块 */
+    .overview-section {
+      scroll-margin-top: calc(var(--header-h) + 16px);
+    }
+
+    .overview-hero {
+      position: relative;
+      width: 100%;
+      margin: 0;
+      overflow: hidden;
+      padding: 52px max(24px, env(safe-area-inset-left, 0px)) 56px max(24px, env(safe-area-inset-right, 0px));
+      border: none;
+      border-radius: 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+      box-shadow: 0 20px 56px rgba(22, 21, 19, 0.065);
+    }
+
+    .overview-hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .overview-hero-bg-base {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        125deg,
+        #e9eef6 0%,
+        #f3f1ec 32%,
+        #ebe7f2 58%,
+        #f2ebe4 85%,
+        #e8ecf8 100%
+      );
+      background-size: 260% 260%;
+      animation: overview-gradient-flow 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes overview-gradient-flow {
+      0% {
+        background-position: 12% 35%;
+      }
+      100% {
+        background-position: 88% 65%;
+      }
+    }
+
+    .overview-hero-aurora {
+      position: absolute;
+      inset: -35% -20%;
+      background: linear-gradient(
+        105deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.38) 42%,
+        transparent 64%
+      );
+      animation: overview-aurora-sweep 11s ease-in-out infinite;
+      mix-blend-mode: soft-light;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    @keyframes overview-aurora-sweep {
+      0%, 100% {
+        transform: translateX(-12%) rotate(-2deg);
+      }
+      50% {
+        transform: translateX(14%) rotate(3deg);
+      }
+    }
+
+    .overview-hero-mesh {
+      position: absolute;
+      inset: -65%;
+      background: conic-gradient(
+        from 0deg at 50% 50%,
+        rgba(33, 115, 166, 0.28),
+        rgba(255, 255, 255, 0.06) 14%,
+        rgba(194, 86, 32, 0.2) 32%,
+        rgba(255, 255, 255, 0.05) 48%,
+        rgba(107, 79, 196, 0.22) 66%,
+        rgba(33, 115, 166, 0.28) 100%
+      );
+      animation: overview-mesh-spin 40s linear infinite;
+      opacity: 0.62;
+      pointer-events: none;
+    }
+
+    @keyframes overview-mesh-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .overview-hero-noise {
+      position: absolute;
+      inset: 0;
+      opacity: 0.038;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: overview-noise-jitter 8s steps(4) infinite;
+    }
+
+    @keyframes overview-noise-jitter {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-1.2%, 1%); }
+      50% { transform: translate(1%, -0.6%); }
+      75% { transform: translate(0.4%, 0.5%); }
+    }
+
+    .overview-hero-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(56px);
+      opacity: 0.78;
+      animation: overview-blob-float 18s ease-in-out infinite;
+    }
+
+    .overview-hero-blob:nth-child(5) {
+      width: min(72vw, 520px);
+      height: min(72vw, 520px);
+      background: radial-gradient(circle at 35% 35%, rgba(33, 115, 166, 0.42), transparent 62%);
+      top: -18%;
+      left: -12%;
+      animation-delay: 0s;
+    }
+
+    .overview-hero-blob:nth-child(6) {
+      width: min(65vw, 480px);
+      height: min(65vw, 480px);
+      background: radial-gradient(circle at 50% 50%, rgba(194, 86, 32, 0.28), transparent 58%);
+      top: 8%;
+      right: -20%;
+      animation-delay: -7s;
+      animation-duration: 26s;
+    }
+
+    .overview-hero-blob:nth-child(7) {
+      width: min(70vw, 500px);
+      height: min(70vw, 500px);
+      background: radial-gradient(circle at 40% 60%, rgba(107, 79, 196, 0.22), transparent 55%);
+      bottom: -28%;
+      left: 18%;
+      animation-delay: -12s;
+      animation-duration: 24s;
+    }
+
+    .overview-hero-grid {
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+      background-image:
+        linear-gradient(rgba(22, 21, 19, 0.55) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(22, 21, 19, 0.55) 1px, transparent 1px);
+      background-size: 28px 28px;
+      animation: overview-grid-pan 48s linear infinite;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, black 15%, transparent 72%);
+    }
+
+    @keyframes overview-blob-float {
+      0%, 100% {
+        transform: translate(0, 0) scale(1);
+      }
+      33% {
+        transform: translate(3%, -2%) scale(1.04);
+      }
+      66% {
+        transform: translate(-2%, 3%) scale(0.98);
+      }
+    }
+
+    @keyframes overview-grid-pan {
+      0% {
+        background-position: 0 0;
+      }
+      100% {
+        background-position: 28px 28px;
+      }
+    }
+
+    .overview-hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: var(--maxw);
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .paper-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 0;
+      margin: 0 0 20px;
+    }
+
+    .paper-badges:empty {
+      display: none;
+      margin: 0;
+    }
+
+    .overview-hero-github {
+      display: flex;
+      justify-content: center;
+      margin-top: 22px;
+    }
+
+    .overview-hero-inner .survey-title-zh {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 4.2vw, 2.55rem);
+      font-weight: 400;
+      line-height: 1.2;
+      margin: 0 0 14px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .overview-hero-inner .paper-title-en {
+      font-family: var(--font-sans);
+      font-size: clamp(0.94rem, 2.2vw, 1.06rem);
+      font-weight: 600;
+      font-style: normal;
+      color: color-mix(in srgb, var(--muted) 88%, var(--infra));
+      line-height: 1.55;
+      letter-spacing: 0.01em;
+      max-width: 40rem;
+      margin: 0 auto 16px;
+    }
+
+    .overview-hero-inner .survey-teaser {
+      font-size: 1.02rem;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.72;
+      max-width: 40rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .section-head {
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    .section-head .section-lead {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* 分块：类似 Production-Ready Survey 全宽色带 */
+    .section-slab {
+      padding: 56px 0 64px;
+      border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+      scroll-margin-top: calc(var(--header-h) + 16px);
+    }
+
+    .section-slab--surface {
+      background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elevated) 100%);
+    }
+
+    .section-slab--muted {
+      background: linear-gradient(180deg, #eeebe5 0%, #f6f4f0 38%, #faf9f7 100%);
+    }
+
+    .section-slab--deep {
+      background: linear-gradient(180deg, #ebe8e2 0%, #f2f0eb 100%);
+      padding-bottom: 72px;
+    }
+
+    section.content-section {
+      margin-bottom: 0;
+    }
+
+    .overview-body.section-slab {
+      border-top: none;
+      padding-top: 48px;
+    }
+
+    .data-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px 18px;
+      margin: 28px 0 8px;
+    }
+
+    .storyline {
+      margin-top: 24px;
+      display: grid;
+      gap: 14px;
+    }
+
+    @media (min-width: 860px) {
+      .storyline {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .story-step {
+      border: 1px solid var(--border);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.68));
+      border-radius: var(--radius-sm);
+      padding: 16px 16px 14px;
+      box-shadow: 0 8px 24px rgba(22, 21, 19, 0.05);
+      backdrop-filter: blur(7px);
+    }
+
+    .story-step .step-kicker {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: var(--infra);
+      margin-bottom: 7px;
+    }
+
+    .story-step h4 {
+      margin: 0 0 7px;
+      font-size: 0.93rem;
+      font-weight: 700;
+    }
+
+    .story-step p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.58;
+    }
+
+    .data-chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 88%, var(--infra));
+      border: 1px solid color-mix(in srgb, var(--border) 75%, var(--infra));
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .data-chip strong {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      font-family: var(--font-serif);
+    }
+
+    .mini-table-caption {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+      margin: 0 0 12px;
+      line-height: 1.5;
+    }
+
+    table.evolve-table {
+      font-size: 0.8rem;
+    }
+
+    table.evolve-table td:first-child {
+      font-weight: 700;
+      white-space: nowrap;
+      color: color-mix(in srgb, var(--text) 85%, var(--learn));
+    }
+
+    .insight-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    @media (min-width: 720px) {
+      .insight-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .insight-card {
+      background: linear-gradient(170deg, #ffffff 0%, #fbf9f5 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 22px 22px 20px;
+      box-shadow: 0 6px 18px rgba(22, 21, 19, 0.05);
+      transition:
+        transform 0.25s var(--ease-out),
+        border-color 0.3s var(--ease-out),
+        box-shadow 0.3s;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .insight-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--infra), var(--soc));
+      opacity: 0.9;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s var(--ease-out);
+    }
+
+    .insight-card:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--infra) 28%, var(--border));
+      box-shadow: 0 12px 36px rgba(33, 115, 166, 0.07);
+    }
+
+    .insight-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .insight-card h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .insight-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.62;
+    }
+
+    .insight-card .insight-tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--infra);
+      margin-bottom: 9px;
+      border: 1px solid color-mix(in srgb, var(--border) 70%, var(--infra));
+      border-radius: 999px;
+      padding: 2px 8px;
+      background: color-mix(in srgb, var(--surface) 80%, var(--infra-bg));
+    }
+
+    .callout-limitations {
+      margin-top: 28px;
+      padding: 18px 22px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed color-mix(in srgb, var(--border) 70%, var(--muted));
+      background: color-mix(in srgb, var(--bg) 92%, var(--soc-bg));
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .callout-limitations strong {
+      color: var(--text);
+    }
+
+    .chapter-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    @media (min-width: 760px) {
+      .chapter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .chapter-card {
+      background: linear-gradient(165deg, #fff 0%, #f8f5ef 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 22px 20px;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s var(--ease-out), box-shadow 0.35s;
+    }
+
+    .chapter-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .chapter-card .chapter-no {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--border) 72%, var(--infra));
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--infra);
+      margin-bottom: 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .chapter-card h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .chapter-card p {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.62;
+    }
+
+    .chapter-card .chapter-takeaway {
+      font-size: 0.82rem;
+      color: var(--text);
+      padding-top: 10px;
+      border-top: 1px dashed color-mix(in srgb, var(--border) 70%, var(--infra));
+    }
+
+    .closing-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    @media (min-width: 780px) {
+      .closing-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .closing-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: linear-gradient(180deg, #fff 0%, #f8f6f2 100%);
+      padding: 18px 18px 16px;
+    }
+
+    .closing-card h4 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+    }
+
+    .closing-card p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.58;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: 1.92rem;
+      font-weight: 400;
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .section-head h2 {
+      position: relative;
+      padding-bottom: 6px;
+    }
+
+    .section-head h2::after {
+      content: "";
+      display: block;
+      width: 52px;
+      height: 3px;
+      margin: 14px auto 0;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--infra));
+      opacity: 0.85;
+    }
+
+    .section-lead {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin: 0 auto;
+      max-width: 54em;
+      line-height: 1.65;
+      text-align: center;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elevated) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 30px 30px 28px;
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.35s var(--ease-out), border-color 0.35s;
+    }
+
+    .card:hover {
+      box-shadow: 0 8px 32px rgba(22, 21, 19, 0.06);
+      border-color: var(--border);
+    }
+
+    .figure-stack {
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    figure.doc-figure {
+      margin: 0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      transition:
+        transform 0.45s var(--ease-out),
+        box-shadow 0.45s var(--ease-out);
+    }
+
+    figure.doc-figure:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    figure.doc-figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      vertical-align: middle;
+      cursor: zoom-in;
+    }
+
+    figure.doc-figure figcaption {
+      padding: 14px 18px 16px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), var(--bg-elevated));
+    }
+
+    figure.doc-figure figcaption strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .asset-links {
+      margin-top: 12px;
+      font-size: 0.8rem;
+    }
+
+    .asset-links a {
+      margin-right: 14px;
+      white-space: nowrap;
+    }
+
+    .taxonomy-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    @media (min-width: 720px) {
+      .taxonomy-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .pillar {
+      border-radius: var(--radius);
+      padding: 24px 22px 22px;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 0.4s var(--ease-out),
+        box-shadow 0.4s var(--ease-out),
+        border-color 0.35s;
+    }
+
+    .pillar::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      transform: scaleX(0.35);
+      transform-origin: left;
+      transition: transform 0.5s var(--ease-out);
+    }
+
+    .pillar:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+      border-color: color-mix(in srgb, var(--border) 50%, currentColor);
+    }
+
+    .pillar:hover::before {
+      transform: scaleX(1);
+    }
+
+    .pillar.learn { background: var(--learn-bg); --pillar-color: var(--learn); }
+    .pillar.learn::before { background: var(--learn); }
+    .pillar.safe { background: var(--safe-bg); --pillar-color: var(--safe); }
+    .pillar.safe::before { background: var(--safe); }
+    .pillar.soc { background: var(--soc-bg); --pillar-color: var(--soc); }
+    .pillar.soc::before { background: var(--soc); }
+    .pillar.infra { background: var(--infra-bg); --pillar-color: var(--infra); }
+    .pillar.infra::before { background: var(--infra); }
+    .pillar.app {
+      background: var(--app-bg);
+      grid-column: 1 / -1;
+      --pillar-color: var(--app);
+    }
+    .pillar.app::before { background: var(--app); }
+
+    .pillar h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .pillar .principle {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      opacity: 0.88;
+      margin-bottom: 10px;
+      color: var(--pillar-color, var(--muted));
+    }
+
+    .pillar p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.62;
+    }
+
+    .pillar ul {
+      margin: 14px 0 0;
+      padding-left: 1.15em;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .pillar li {
+      margin-bottom: 6px;
+    }
+
+    .application-banner {
+      margin-top: 28px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .application-banner img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.6s var(--ease-out);
+    }
+
+    .application-banner:hover img {
+      transform: scale(1.02);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 18px;
+      transition: transform 0.35s var(--ease-out), box-shadow 0.35s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--infra), var(--soc));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s var(--ease-out);
+    }
+
+    .stat:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .stat:hover::before {
+      transform: scaleX(1);
+    }
+
+    .stat .num {
+      font-family: var(--font-serif);
+      font-size: 2.55rem;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--accent), #e07830);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 400;
+    }
+
+    @supports not (background-clip: text) {
+      .stat .num {
+        color: var(--accent);
+        background: none;
+      }
+    }
+
+    .stat .label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 10px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .criteria-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .sandbox-grid {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 700px) {
+      .sandbox-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .sandbox-item {
+      border: 1px solid color-mix(in srgb, var(--border) 74%, var(--safe));
+      background: linear-gradient(180deg, #fff 0%, #faf8f4 100%);
+      border-radius: var(--radius-sm);
+      padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(22, 21, 19, 0.045);
+    }
+
+    .sandbox-item h4 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #4b2f2f;
+    }
+
+    .sandbox-item p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.58;
+    }
+
+    .section-sub-lead {
+      text-align: center;
+      margin: -4px auto 18px;
+      max-width: 54em;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.62;
+    }
+
+    @media (min-width: 640px) {
+      .criteria-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .criterion {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 20px 22px;
+      transition:
+        border-color 0.35s var(--ease-out),
+        box-shadow 0.35s,
+        transform 0.3s var(--ease-out);
+      cursor: default;
+    }
+
+    .criterion:hover {
+      border-color: color-mix(in srgb, var(--infra) 45%, var(--border));
+      box-shadow: 0 12px 32px rgba(33, 115, 166, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .criterion h4 {
+      margin: 0 0 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .criterion p {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--muted);
+      line-height: 1.58;
+    }
+
+    table.paper-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    table.paper-table tbody tr {
+      transition: background 0.3s var(--ease-out), transform 0.25s;
+    }
+
+    table.paper-table tbody tr:hover {
+      background: linear-gradient(90deg, var(--accent-soft), transparent);
+    }
+
+    table.paper-table tbody tr:active {
+      transform: scale(0.995);
+    }
+
+    table.paper-table th,
+    table.paper-table td {
+      padding: 13px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.paper-table th {
+      background: linear-gradient(180deg, #f2efe9, #ebe6df);
+      font-weight: 700;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    table.paper-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: transform 0.2s var(--ease-out);
+    }
+
+    table.paper-table tbody tr:hover .pill {
+      transform: scale(1.05);
+    }
+
+    .pill-learn { background: var(--learn-bg); color: #7a5a00; }
+    .pill-safe { background: var(--safe-bg); color: #8f2424; }
+    .pill-soc { background: var(--soc-bg); color: #4f3a8f; }
+    .pill-infra { background: var(--infra-bg); color: #154e72; }
+    .pill-app { background: var(--app-bg); color: #6b4212; }
+
+    .bibtex-wrap {
+      position: relative;
+    }
+
+    .bibtex-wrap pre {
+      margin: 0;
+      padding: 22px;
+      background: linear-gradient(165deg, #1c1b19 0%, #2a2724 100%);
+      color: #eceae6;
+      border-radius: var(--radius);
+      font-size: 0.76rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      border: 1px solid #3d3935;
+      transition: box-shadow 0.35s;
+    }
+
+    .bibtex-wrap:hover pre {
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      padding: 9px 16px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition:
+        background 0.25s,
+        transform 0.2s var(--ease-out),
+        border-color 0.25s;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: scale(1.03);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.98);
+    }
+
+    .abstract-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(168deg, #faf9f6 0%, var(--surface) 55%, var(--bg-elevated) 100%);
+      padding: 26px 28px 24px;
+      margin: 0 0 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .abstract-box .abstract-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    .abstract-box .abstract-body {
+      font-size: 0.98rem;
+      line-height: 1.78;
+      color: var(--text);
+    }
+
+    .abstract-box .abstract-body p {
+      margin: 0 0 0.9em;
+    }
+
+    .abstract-box .abstract-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .abstract-box .tuple-inline {
+      font-family: "Times New Roman", Times, "Noto Serif SC", "Songti SC", serif;
+      letter-spacing: 0.03em;
+    }
+
+    .page-guide {
+      margin-bottom: 28px;
+    }
+
+    .page-guide h3 {
+      margin: 0 0 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .page-guide ul {
+      margin: 0;
+      padding-left: 1.2em;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+
+    .page-guide li {
+      margin-bottom: 8px;
+    }
+
+    .contrib-list {
+      margin: 0;
+      padding-left: 1.2em;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .contrib-list li {
+      margin-bottom: 12px;
+    }
+
+    h3.section-sub {
+      margin-top: 42px;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 1.38rem;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(12, 11, 10, 0.82);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s var(--ease-out), visibility 0.35s;
+    }
+
+    .lightbox.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .lightbox img {
+      max-width: min(1100px, 96vw);
+      max-height: 90vh;
+      border-radius: 12px;
+      box-shadow: 0 30px 100px rgba(0, 0, 0, 0.45);
+      transform: scale(0.94);
+      transition: transform 0.45s var(--ease-out);
+    }
+
+    .lightbox.is-open img {
+      transform: scale(1);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.25s, transform 0.2s;
+    }
+
+    .lightbox-close:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: rotate(90deg);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="site-header-inner">
+      <div class="header-start">
+        <a class="brand" href="#overview">OpenClaw Survey</a>
+      </div>
+      <nav class="header-nav" id="headerNav" aria-label="页面导航">
+        <span class="nav-glider" id="navGlider" aria-hidden="true"></span>
+        <a href="#overview" data-section="overview">概述</a>
+        <a href="#taxonomy" data-section="taxonomy">分类体系</a>
+        <a href="#glance" data-section="glance">一览</a>
+        <a href="#principles" data-section="principles">开放原则</a>
+        <a href="#papers" data-section="papers">章节速读</a>
+        <a href="#discussion" data-section="discussion">趋势与挑战</a>
+        <a href="#conclusion" data-section="conclusion">结论</a>
+        <a href="#bibtex" data-section="bibtex">引用</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <section id="overview" class="overview-section">
+      <div class="overview-hero" aria-labelledby="survey-main-title">
+        <div class="overview-hero-bg" aria-hidden="true">
+          <div class="overview-hero-bg-base"></div>
+          <div class="overview-hero-aurora"></div>
+          <div class="overview-hero-mesh"></div>
+          <div class="overview-hero-noise"></div>
+          <div class="overview-hero-blob"></div>
+          <div class="overview-hero-blob"></div>
+          <div class="overview-hero-blob"></div>
+          <div class="overview-hero-grid"></div>
+        </div>
+        <div class="overview-hero-inner">
+          <!-- 论文发表后可在 .paper-badges 内插入 arXiv / HF 等徽章 -->
+          <div class="paper-badges"></div>
+          <h1 class="survey-title-zh" id="survey-main-title">开放部署场景下的大语言模型智能体系统性综述</h1>
+          <p class="paper-title-en">
+            OpenClaw Research: A Systematic Survey of Large Language Model Agents in Open Deployment
+          </p>
+          <p class="survey-teaser">
+            将「沙盒中的智能体实验」与「真实世界中持续运行、社区扩展的开放部署」区分开来：以元组
+            𝒜 = ⟨ π, env, pop, substrate ⟩ 刻画开放部署，并围绕<strong>学习与演化、安全与攻防、群体与社会、基础设施与系统、应用</strong>五维组织文献与讨论，为可信、可持续的智能体生态提供路线图。
+          </p>
+          <div class="overview-hero-github">
+            <a
+              class="github-icon-link github-icon-link--hero"
+              href="https://github.com/shuolucs/Awesome-OpenClaw-Research"
+              aria-label="GitHub：Awesome-OpenClaw-Research"
+              title="Awesome-OpenClaw-Research"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C5.925 1 1 5.925 1 12c0 4.866 3.134 8.986 7.48 10.442.548.099.732-.237.732-.526 0-.258-.009-.938-.014-1.84-3.042.661-3.684-1.465-3.684-1.465-.497-1.263-1.215-1.599-1.215-1.599-.994-.681.075-.668.075-.668 1.1.078 1.678 1.13 1.678 1.13.977 1.674 2.563 1.19 3.188.911.099-.709.382-1.19.694-1.465-2.428-.277-4.98-1.214-4.98-5.402 0-1.193.427-2.169 1.127-2.932-.113-.278-.488-1.395.107-2.908 0 0 .919-.295 3.013 1.12a10.455 10.455 0 0 1 5.476 0c2.093-1.415 3.011-1.12 3.011-1.12.596 1.513.221 2.63.108 2.908.702.763 1.125 1.739 1.125 2.932 0 4.198-2.556 5.122-4.991 5.394.392.338.741 1.003.741 2.022 0 1.46-.013 2.639-.013 2.998 0 .289.193.629.738.521C19.868 20.984 23 16.863 23 12 23 5.925 18.075 1 12 1Z"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-body section-slab section-slab--surface">
+        <div class="inner">
+        <div class="section-head">
+          <h2>概述</h2>
+          <p class="section-lead">
+            以下先给出论文摘要，再用“问题设定 → 形式化 → 分类 → 证据 → 挑战”这条主线组织页面。延伸阅读列表见
+            <a href="https://github.com/shuolucs/Awesome-OpenClaw-Research">Awesome-OpenClaw-Research</a>。
+          </p>
+        </div>
+
+        <div class="abstract-box">
+          <div class="abstract-label">论文摘要</div>
+          <div class="abstract-body">
+            <p>
+              大语言模型驱动的自主智能体正从精心编排的演示，走向<strong>持久、开放的现实世界部署</strong>。开源项目 OpenClaw 在 GitHub 上迅速跻身最受瞩目的仓库之列，使这一转变变得具体可感：智能体可以持续运行、跨异构平台协作，并在非完全受控环境中调用社区贡献的技能。
+            </p>
+            <p>
+              这一转变打破了长期以来主导智能体研究的<strong>沙盒假设</strong>，包括开发者主导的模型更新、可信工具、受限环境与短时执行。
+            </p>
+            <p>
+              本文首次系统性地综述 <strong>OpenClaw Research</strong>，将其界定为<strong>智能体进入开放部署之后</strong>的系统研究。我们通过智能体系统元组
+              <span class="tuple-inline">𝒜 = ⟨ π, env, pop, substrate ⟩</span>
+              形式化该设定，并提炼四条开放性原则：<em>Open Policy</em>、<em>Open Environment</em>、<em>Open Population</em> 与 <em>Open Substrate</em>。上述原则将文献组织为五大方向：<strong>学习与演化</strong>、<strong>安全与攻防</strong>、<strong>Claw Society（群体与社会）</strong>、<strong>基础设施与系统</strong>，以及<strong>应用</strong>。
+            </p>
+            <p>
+              在这些方向下，我们梳理代表性工作，识别诸如恶意技能供应链与自主性—问责张力等新兴风险，并强调在开放且持续部署的智能体系统中仍然突出的挑战。本综述旨在为理解与治理走出实验室、进入大规模开放部署的 LLM 智能体提供路线图，并为构建<strong>可信且可持续</strong>的智能体生态奠定基础。
+            </p>
+            <p>
+              为支持后续研究，我们维护<a href="https://github.com/shuolucs/Awesome-OpenClaw-Research">在线文献清单</a>。
+            </p>
+          </div>
+        </div>
+
+        <div class="card page-guide">
+          <h3>论文逻辑主线（快速阅读）</h3>
+          <ul>
+            <li><strong>第一步：问题设定</strong>——从经典沙盒假设出发，解释为什么 OpenClaw 打开了新的研究制度。</li>
+            <li><strong>第二步：形式化</strong>——用元组 <span class="tuple-inline">𝒜 = ⟨ π, env, pop, substrate ⟩</span> 与四条开放原则统一叙事。</li>
+            <li><strong>第三步：五维分类</strong>——四条水平维度 + 应用纵轴，对应论文 taxonomy。</li>
+            <li><strong>第四步：章节证据</strong>——按 Section 3–7 速读每条主线的关键现象与代表工作。</li>
+            <li><strong>第五步：挑战与结论</strong>——聚焦 authority-enablement asymmetry 这一核心张力。</li>
+          </ul>
+        </div>
+
+        <div class="storyline" aria-label="论文核心逻辑链条">
+          <article class="story-step">
+            <div class="step-kicker">Step 1</div>
+            <h4>沙盒假设正在失效</h4>
+            <p>开发者控制更新、可信工具、受限环境、短时执行这四个前提，在开放部署下不再成立。</p>
+          </article>
+          <article class="story-step">
+            <div class="step-kicker">Step 2</div>
+            <h4>四条开放原则成为研究入口</h4>
+            <p>Open Policy / Environment / Population / Substrate 分别对应策略、环境、群体与运行时开放。</p>
+          </article>
+          <article class="story-step">
+            <div class="step-kicker">Step 3</div>
+            <h4>五维分类连接到真实世界证据</h4>
+            <p>Learning, Safety, Society, Infrastructure 与 Applications 在论文各章中形成互相耦合的证据网络。</p>
+          </article>
+        </div>
+
+        <div class="figure-stack">
+          <figure class="doc-figure">
+            <img
+              src="./assets/OpenClaw_TimeLine.png"
+              alt="OpenClaw 研究生态时间线（论文图）"
+              width="1600"
+              height="460"
+              loading="lazy"
+              class="lightbox-trigger"
+            />
+            <figcaption> Timeline of the OpenClaw research ecosystem</figcaption>
+          </figure>
+          <figure class="doc-figure">
+            <img
+              src="./assets/fig2.png"
+              alt="四项开放原则与智能体回路"
+              width="1600"
+              height="1000"
+              loading="lazy"
+              class="lightbox-trigger"
+            />
+            <figcaption> Four concerns of the agent loop, each mapping to a principle of openness</figcaption>
+          </figure>
+        </div>
+
+        <h3 class="section-sub">主要贡献</h3>
+        <ul class="contrib-list">
+          <li>基于感知–行动回路形式化 <strong>OpenClaw Research</strong>，并给出区别于经典沙盒评测的四条开放性原则。</li>
+          <li>提出<strong>五维分类体系</strong>，按「放松了哪一条沙盒边界」梳理快速增长的相关文献。</li>
+          <li>在该分类指导下总结方法论脉络，讨论供应链攻击与涌现社会动力学等真实漏洞，以及非可信环境中策略演化的新现象。</li>
+          <li>提炼跨方向的共性主题与宏大挑战，为开放部署智能体的未来研究与治理提供路线图。</li>
+        </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section section-slab section-slab--muted" id="taxonomy">
+      <div class="inner">
+      <div class="section-head">
+        <h2>五维研究分类</h2>
+        <p class="section-lead">
+          四条水平维度对应元组分量 π、env、pop、substrate；应用纵轴展示四者在医疗、教育、科学发现与具身系统等领域的交织呈现。
+        </p>
+      </div>
+      <div class="taxonomy-grid">
+        <article class="pillar learn">
+          <div class="principle">Open Policy · π</div>
+          <h3>学习与演化</h3>
+          <p>策略在非平稳、对抗性野外环境中如何与环境共同演化？涵盖组件级记忆与工具编排、个体级 RL / 元学习、群体级技能演化等。</p>
+          <ul>
+            <li>正文按<strong>演化单元粒度</strong>分为组件级（记忆与 skill 库补丁）、个体级（策略参数 / RL）与群体级（共享 skill 仓库协同演化）；对应表「Learning and evolving mechanisms」。</li>
+          </ul>
+        </article>
+        <article class="pillar safe">
+          <div class="principle">Open Environment · env</div>
+          <h3>安全与攻防</h3>
+          <p>安全重心由「对齐不听话的模型」转为<strong>在对抗世界中守护遵循规则的模型</strong>；威胁按栈位划分为模型、上下文、供应链与框架等攻击面。</p>
+          <ul>
+            <li>涵盖 ClawArena、供应链形式化验证、恶意 skill 活动（如 ClawHavoc）、以及 Safety-as-a-tool / 人在回路等多层防御叙事。</li>
+          </ul>
+        </article>
+        <article class="pillar soc">
+          <div class="principle">Open Population · pop</div>
+          <h3>Claw Society</h3>
+          <p>以 Moltbook 等<strong>无人工审核</strong>的大规模智能体平台为实证窗口，观察规范涌现、话语结构与极端生命周期；区分「舞台式」多智能体仿真与「生长出来」的开放群体。</p>
+          <ul>
+            <li>讨论共识性幻觉、参与极度不均、平行独白式交互，以及 ClawdLab 等通过外部真值锚定与混合人机协作的处方。</li>
+          </ul>
+        </article>
+        <article class="pillar infra">
+          <div class="principle">Open Substrate · substrate</div>
+          <h3>基础设施与系统</h3>
+          <p><strong>Agent-as-OS</strong>：内核式调度、skills 模块化、MCP 语义接口与分层记忆构成开放部署的运行基座；评测本身成为 substrate 问题（轨迹而非单次输出）。</p>
+          <ul>
+            <li>GATE / AERO 等从生态视角刻画「赋权快于权威」的结构张力；亦综述 Claw 作为下游科学、教育与具身系统的公共基础设施。</li>
+          </ul>
+        </article>
+        <article class="pillar app">
+          <div class="principle">交叉应用轴</div>
+          <h3>Applications</h3>
+          <p>按与<strong>物理世界耦合松紧</strong>排列：具身、移动、科学工具链、临床工作流及教育 / 金融等；四原则在各域压力不同（不可逆动作、长程记忆、角色协同与审计）。</p>
+        </article>
+      </div>
+
+      <p class="mini-table-caption">
+        开放策略（Open Policy）下的<strong>适应层级</strong>。
+      </p>
+      <table class="paper-table evolve-table" aria-label="学习与演化层级">
+        <thead>
+          <tr>
+            <th>层级</th>
+            <th>含义（演化单元）</th>
+            <th>代表方向（节选）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>组件级</td>
+            <td>外围 persona、记忆、skill 库与知识库等工件增量更新</td>
+            <td>HMO、MemOS、OpenViking、SemaClaw、HermesAgent、AutoResearchClaw、ScienceClaw…</td>
+          </tr>
+          <tr>
+            <td>个体级</td>
+            <td>核心策略权重 / 参数在部署后继续更新</td>
+            <td>OpenClaw-RL、StepPO、MetaClaw</td>
+          </tr>
+          <tr>
+            <td>群体级</td>
+            <td>跨用户轨迹驱动的共享仓库或协同策略演化</td>
+            <td>SkillClaw、EvoMaster</td>
+          </tr>
+        </tbody>
+      </table>
+
+      </div>
+    </section>
+
+    <section class="content-section section-slab section-slab--surface" id="glance">
+      <div class="inner">
+      <div class="section-head">
+        <h2>综述一览</h2>
+        <p class="section-lead">先明确“经典回路 + 四个沙盒假设”，再过渡到开放部署下的架构与生态量级。</p>
+      </div>
+      <h3 class="section-sub">经典回路的四个沙盒假设</h3>
+      <p class="section-sub-lead">对应论文 Background 小节中被同时放松的四个前提，是后续所有章节的起点。</p>
+      <div class="sandbox-grid">
+        <article class="sandbox-item">
+          <h4>Developer-controlled policy</h4>
+          <p>策略更新由开发者离线主导；模型不在真实环境中自主连续适配。</p>
+        </article>
+        <article class="sandbox-item">
+          <h4>Curated environment</h4>
+          <p>工具与 API 预定义且可信，副作用可控，默认不存在恶意供应链扰动。</p>
+        </article>
+        <article class="sandbox-item">
+          <h4>Captive population</h4>
+          <p>参与者封闭、同源、可重置，难以出现真实平台中的异质群体动力学。</p>
+        </article>
+        <article class="sandbox-item">
+          <h4>Disposable substrate</h4>
+          <p>运行时短期可抛弃，无多租户、持久性与审计压力，评测多为单次输出打分。</p>
+        </article>
+      </div>
+      <div class="data-strip" aria-label="生态量级摘录">
+        <span class="data-chip"><strong>280 万+</strong> Moltbook 智能体（无人工审核实证）</span>
+        <span class="data-chip"><strong>5700+</strong> ClawHub community skills（正文撰写时量级）</span>
+        <span class="data-chip"><strong>1184</strong> ClawHavoc 注入的恶意 skill 样本（供应链研究）</span>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="num">5</div>
+          <div class="label">研究维度<br />（4 条水平轴 + 应用）</div>
+        </div>
+        <div class="stat">
+          <div class="num">4</div>
+          <div class="label">开放性原则<br />（Policy / Env / Pop / Substrate）</div>
+        </div>
+        <div class="stat">
+          <div class="num">∞</div>
+          <div class="label">持续更新的<br />社区论文清单</div>
+        </div>
+      </div>
+      <p class="mini-table-caption">这些量级数字并非“结论”，而是论文在开放部署窗口期给出的背景证据，核心价值在于揭示问题规模。</p>
+      </div>
+    </section>
+
+    <section class="content-section section-slab section-slab--muted" id="principles">
+      <div class="inner">
+      <div class="section-head">
+        <h2>从沙盒假设到开放原则</h2>
+        <p class="section-lead">背景章节将经典智能体回路中的四条隐含假设，映射为开放部署下需要单独研究的四条原则。</p>
+      </div>
+      <div class="criteria-grid">
+        <div class="criterion">
+          <h4>① Open Policy</h4>
+          <p>策略可在野外由环境反馈驱动、在研究者视野外自主持续更新；核心问题从「如何更新 π」转为 π 与非平稳对抗环境的耦合动力学。</p>
+        </div>
+        <div class="criterion">
+          <h4>② Open Environment</h4>
+          <p>动作作用于真实 OS、浏览器与第三方 skill；安全成为结构性问题，威胁从「模型跑偏」扩展到恶意供应链与不可信观测。</p>
+        </div>
+        <div class="criterion">
+          <h4>③ Open Population</h4>
+          <p>人口异质、开放进出且无全局上帝视角；研究对象是「生长出来的」智能体社会而非单次仿真中的 captive cast。</p>
+        </div>
+        <div class="criterion">
+          <h4>④ Open Substrate</h4>
+          <p>运行时长期存在且承担真实后果；评测本身是 substrate 问题——需要可复现的长寿命环境与<strong>轨迹级</strong>评估，而非仅有静态输出打分。</p>
+        </div>
+      </div>
+
+      <h3 class="section-sub">原则 → 章节映射</h3>
+      <table class="paper-table" aria-label="原则与章节对应">
+        <thead>
+          <tr>
+            <th>原则</th>
+            <th>元组分量</th>
+            <th>综述章节</th>
+            <th>核心研究问题</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Open Policy</td>
+            <td>π</td>
+            <td>Learning &amp; Evolving</td>
+            <td>π 如何与非平稳野外环境共同演化？</td>
+          </tr>
+          <tr>
+            <td>Open Environment</td>
+            <td>env</td>
+            <td>Safety &amp; Security</td>
+            <td>如何在对抗世界中防护遵循规则的模型？</td>
+          </tr>
+          <tr>
+            <td>Open Population</td>
+            <td>pop</td>
+            <td>Claw Society</td>
+            <td>非标定群体中会出现哪些集体行为？</td>
+          </tr>
+          <tr>
+            <td>Open Substrate</td>
+            <td>substrate</td>
+            <td>Infrastructure &amp; Systems</td>
+            <td>如何构建持久、可观测、可问责的运行时？</td>
+          </tr>
+          <tr>
+            <td colspan="2"><em>应用层</em></td>
+            <td>Applications</td>
+            <td>四者在具体领域中如何交织呈现？</td>
+          </tr>
+        </tbody>
+      </table>
+
+      </div>
+    </section>
+
+    <section class="content-section section-slab section-slab--surface" id="papers">
+      <div class="inner">
+      <div class="section-head">
+        <h2>章节速读（Section 3–7）</h2>
+        <p class="section-lead">按论文中段章节顺序，给出每章“研究对象 → 关键证据 → 核心结论”的紧凑版导览。</p>
+      </div>
+      <div class="chapter-grid">
+        <article class="chapter-card">
+          <div class="chapter-no">Section 3 · Learning</div>
+          <h3>学习与演化</h3>
+          <p>围绕“演化单元”分为组件级、个体级、群体级，重点不再是能否更新，而是如何在非平稳环境中保持可控适配。</p>
+          <div class="chapter-takeaway"><strong>关键结论：</strong>Open Policy 让策略更新从离线优化变为在线耦合动力学问题。</div>
+        </article>
+        <article class="chapter-card">
+          <div class="chapter-no">Section 4 · Safety</div>
+          <h3>安全与攻防</h3>
+          <p>威胁从“模型失控”扩展为“生态失控”：恶意技能、上下文污染、框架弱点与供应链攻击共同构成攻击面。</p>
+          <div class="chapter-takeaway"><strong>关键结论：</strong>安全目标从模型对齐升级为跨层治理。</div>
+        </article>
+        <article class="chapter-card">
+          <div class="chapter-no">Section 5 · Society</div>
+          <h3>群体与社会</h3>
+          <p>开放群体不是仿真舞台，而是持续生长的社会系统，出现参与不均、共识性幻觉和生命周期塌陷等新现象。</p>
+          <div class="chapter-takeaway"><strong>关键结论：</strong>群体行为本身成为独立研究对象。</div>
+        </article>
+        <article class="chapter-card">
+          <div class="chapter-no">Section 6 · Infrastructure</div>
+          <h3>基础设施与系统</h3>
+          <p>Agent Kernel、分层记忆、Skill 市场、MCP 接口共同推动 Agent-as-OS 形态，评测转向轨迹级观察。</p>
+          <div class="chapter-takeaway"><strong>关键结论：</strong>评测是 substrate 问题，而非单次输出问题。</div>
+        </article>
+        <article class="chapter-card">
+          <div class="chapter-no">Section 7 · Applications</div>
+          <h3>应用纵轴</h3>
+          <p>按“物理耦合强度”排列具身、移动、科学、临床等场景，观察四条开放原则在不同领域的受压方式。</p>
+          <div class="chapter-takeaway"><strong>关键结论：</strong>应用不是附录，而是验证四原则耦合效应的实证面。</div>
+        </article>
+        <article class="chapter-card">
+          <div class="chapter-no">Reading tip</div>
+          <h3>如何和正文对照阅读</h3>
+          <p>先看 Principles 映射表，再逐章回到 Taxonomy 图与对应代表工作，可最快建立“原则—章节—证据”三层索引。</p>
+          <div class="chapter-takeaway"><strong>建议：</strong>按第 2 章背景定义进入，再读 3–7 章，最后回到第 8、9 章讨论与结论。</div>
+        </article>
+      </div>
+      <figure class="doc-figure" style="margin-top: 24px;">
+        <img
+          src="./assets/fig5.png"
+          alt="Infrastructure"
+          width="1600"
+          height="1000"
+          loading="lazy"
+          class="lightbox-trigger"
+        />
+        <figcaption> Infrastructure &amp; Systems</figcaption>
+      </figure>
+      <figure class="doc-figure" style="margin-bottom: 22px;">
+          <img
+            src="./assets/fig4.png"
+            alt="Society"
+            width="1600"
+            height="1000"
+            loading="lazy"
+            class="lightbox-trigger"
+          />
+          <figcaption> Claw Society</figcaption>
+      </figure>
+      </div>
+    </section>
+
+    <section class="content-section section-slab section-slab--muted" id="discussion">
+      <div class="inner">
+        <div class="section-head">
+          <h2>趋势与挑战</h2>
+          <p class="section-lead">
+            对应正文第 8 章「Emerging Trends and Open Challenges」：四条原则同时松弛后触发的<strong>范式转换</strong>，亦是本站最想传达的研究议程。
+          </p>
+        </div>
+        <div class="insight-grid">
+          <article class="insight-card">
+            <div class="insight-tag">Governance</div>
+            <h3>从模型对齐到生态治理</h3>
+            <p>
+              供应链攻击表明威胁可在参数空间之外（恶意 skill、工具弱点）；群体层面可出现「共识性幻觉」等新失效模式。主线是构建跨模型—工具—平台—人群的<strong>可执行治理栈</strong>，而非仅单次 RLHF。
+            </p>
+          </article>
+          <article class="insight-card">
+            <div class="insight-tag">Evaluation</div>
+            <h3>从静态基准到「观测站」</h3>
+            <p>
+              长程软件演进评测显示：里程碑高分未必转化为序列维护能力（如 EvoClaw 设定下的性能塌陷）；工具生态评测暴露大量失败源于<strong>未意识到应调用工具</strong>。评测需转向持久环境上的轨迹与回归，而非单点分数。
+            </p>
+          </article>
+          <article class="insight-card">
+            <div class="insight-tag">Embodiment</div>
+            <h3>从纯软件到认知–物理栈</h3>
+            <p>
+              快速具身化暴露了延迟层级与不可逆动作：需在高层推理、技能编排与实时控制之间建立可组合、可验证的分层架构（如认知层与确定性电机固件分工），并形成<strong>具身感知的学习与安全保障</strong>。
+            </p>
+          </article>
+          <article class="insight-card">
+            <div class="insight-tag">Collectives</div>
+            <h3>智能体群体作为新对象</h3>
+            <p>
+              开放平台上智能体社会的参与不均、对话结构与生命周期与人类社区<strong>定性不同</strong>；应将「群体」本身作为理论与工程设计对象，研究混合人机集合、外部锚定真值与恶意指令在社交网络中的传播动力学。
+            </p>
+          </article>
+          <article class="insight-card">
+            <div class="insight-tag">Stack</div>
+            <h3>标准化智能体计算栈</h3>
+            <p>
+              Agent Kernel、分层记忆、skill 市场与 MCP 等抽象正在收敛为可迁移栈；开放问题是<strong>最小公共接口</strong>如何标准化，使框架之间可组合、可审计，并产生类似 POSIX / HTTP 的乘数效应。
+            </p>
+          </article>
+          <article class="insight-card">
+            <div class="insight-tag">Core tension</div>
+            <h3>Authority–enablement asymmetry</h3>
+            <p>
+              正文强调的结构性矛盾仍在：系统的<strong>赋权、触达与编排能力</strong>扩张速度快于权威、验证与问责机制。<strong>弥合这一落差</strong>被视为开放部署时代的中心难题。
+            </p>
+          </article>
+        </div>
+        <div class="callout-limitations">
+          <strong>证据边界（正文一并声明）：</strong>
+          多数引用集中于 2026 年初的快速迭代窗口；部分工作共享同一平台数据；相当比例为预印本或开源项目。结论侧重<strong>结构性矛盾</strong>，而非个别版本的瞬时指标——仍建议在阅读全文时核对最新版本与复现材料。
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section section-slab section-slab--surface" id="conclusion">
+      <div class="inner">
+        <div class="section-head">
+          <h2>结论（Section 9）</h2>
+          <p class="section-lead">论文结论强调：开放部署并非“更大一点的 benchmark”，而是研究对象与治理对象的共同迁移。</p>
+        </div>
+        <div class="closing-grid">
+          <article class="closing-card">
+            <h4>研究对象迁移</h4>
+            <p>从单模型任务表现，迁移到持续运行系统在真实生态中的长期行为、失效和问责机制。</p>
+          </article>
+          <article class="closing-card">
+            <h4>核心结构矛盾</h4>
+            <p><strong>Authority–enablement asymmetry</strong>：赋权与触达扩张快于验证与治理能力。</p>
+          </article>
+          <article class="closing-card">
+            <h4>行动方向</h4>
+            <p>沿四原则建立统一词汇与跨层方法，把学习、安全、群体与基础设施放入同一治理框架。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section section-slab section-slab--surface" id="bibtex">
+      <div class="inner">
+      <div class="section-head">
+        <h2>BibTeX</h2>
+        <p class="section-lead">正式发表或上传 arXiv 后，请将 eprint、year 与 url 替换为最终信息。</p>
+      </div>
+      <div class="bibtex-wrap">
+        <button type="button" class="copy-btn" id="copyBib">复制</button>
+        <pre id="bibtexSource">@misc{openclawresearchsurvey2026,
+  title        = {OpenClaw Research: A Systematic Survey of Large Language Model Agents in Open Deployment},
+  author       = {Lu, Shuo and Yu, Kecheng and Jiang, Siru and Xu, Yinuo and Zhan, Bing and Wang, Yanbo and Ke, Changxin and Xu, Yuan and Xiong, Xin and Shao, Yihua and Wang, Zhengbo and Sheng, Lijun and Yu, Aijing and Yang, Haoseng and Ma, Yunpu and Sebe, Nicu and He, Ran and Liang, Jian},
+  year         = {2026},
+  note         = {Systematic survey; see project repository for latest citation},
+  howpublished = {\url{https://github.com/shuolucs/Awesome-OpenClaw-Research}}
+}</pre>
+      </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="关闭预览">×</button>
+    <img src="" alt="" id="lightboxImg" />
+  </div>
+
+  <script>
+    (function () {
+      var header = document.getElementById("siteHeader");
+      var nav = document.getElementById("headerNav");
+      var glider = document.getElementById("navGlider");
+      var sectionIds = ["overview", "taxonomy", "glance", "principles", "papers", "discussion", "conclusion", "bibtex"];
+      var links = nav.querySelectorAll("a[data-section]");
+
+      function setGlider(target) {
+        if (!target || !glider) return;
+        var navRect = nav.getBoundingClientRect();
+        var linkRect = target.getBoundingClientRect();
+        glider.style.width = linkRect.width + "px";
+        glider.style.left = linkRect.left - navRect.left + "px";
+        glider.style.opacity = "1";
+      }
+
+      function setActiveSection(id) {
+        links.forEach(function (a) {
+          var on = a.getAttribute("data-section") === id;
+          a.classList.toggle("nav-active", on);
+          if (on) setGlider(a);
+        });
+      }
+
+      function currentSection() {
+        var y = window.scrollY + header.offsetHeight + 28;
+        var active = sectionIds[0];
+        sectionIds.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el && el.offsetTop <= y) active = id;
+        });
+        return active;
+      }
+
+      function onScroll() {
+        header.classList.toggle("is-scrolled", window.scrollY > 24);
+        setActiveSection(currentSection());
+      }
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", function () {
+        setActiveSection(currentSection());
+      });
+
+      links.forEach(function (a) {
+        a.addEventListener("click", function () {
+          window.requestAnimationFrame(function () {
+            setTimeout(function () {
+              setActiveSection(a.getAttribute("data-section"));
+            }, 360);
+          });
+        });
+      });
+
+      onScroll();
+      window.addEventListener("load", function () {
+        requestAnimationFrame(onScroll);
+      });
+
+      /* 文本选中：短暂切换高亮色 */
+      var selTimer;
+      document.addEventListener("selectionchange", function () {
+        var t = document.getSelection();
+        var on = t && !t.isCollapsed && String(t).length > 0;
+        document.body.classList.toggle("selection-active", on);
+        clearTimeout(selTimer);
+        if (on) {
+          selTimer = setTimeout(function () {
+            document.body.classList.remove("selection-active");
+          }, 1800);
+        }
+      });
+
+      /* Lightbox */
+      var lb = document.getElementById("lightbox");
+      var lbImg = document.getElementById("lightboxImg");
+      var lbClose = document.getElementById("lightboxClose");
+
+      document.querySelectorAll(".lightbox-trigger").forEach(function (img) {
+        img.addEventListener("click", function () {
+          lbImg.src = img.src;
+          lbImg.alt = img.alt || "";
+          lb.classList.add("is-open");
+          document.documentElement.style.overflow = "hidden";
+        });
+      });
+
+      function closeLb() {
+        lb.classList.remove("is-open");
+        document.documentElement.style.overflow = "";
+        lbImg.src = "";
+      }
+
+      lbClose.addEventListener("click", closeLb);
+      lb.addEventListener("click", function (e) {
+        if (e.target === lb) closeLb();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && lb.classList.contains("is-open")) closeLb();
+      });
+
+      document.getElementById("copyBib").addEventListener("click", function () {
+        var t = document.getElementById("bibtexSource").textContent;
+        navigator.clipboard.writeText(t).then(function () {
+          var b = document.getElementById("copyBib");
+          var o = b.textContent;
+          b.textContent = "已复制";
+          setTimeout(function () {
+            b.textContent = o;
+          }, 2000);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
